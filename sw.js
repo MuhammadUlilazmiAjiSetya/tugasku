@@ -1,4 +1,4 @@
-const CACHE = "tugasku-v1";
+const CACHE = "tugasku-v2";
 const ASSETS = [
   ".",
   "index.html",
@@ -21,9 +21,20 @@ self.addEventListener("activate", (event) => {
   );
 });
 
+// Network-first: versi terbaru dari Vercel selalu diambil dulu,
+// cache hanya dipakai kalau offline. Jadi update website langsung
+// kelihatan di HP tanpa harus hapus data / install ulang.
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
   event.respondWith(
-    caches.match(event.request).then((cached) => cached || fetch(event.request))
+    fetch(event.request)
+      .then((response) => {
+        if (response && response.ok) {
+          const copy = response.clone();
+          caches.open(CACHE).then((cache) => cache.put(event.request, copy));
+        }
+        return response;
+      })
+      .catch(() => caches.match(event.request))
   );
 });
