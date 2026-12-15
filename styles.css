@@ -97,5 +97,7 @@ form label{display:grid;gap:7px;font-weight:750;color:var(--navy);font-size:14px
 
 /* Sudah terpasang di layar utama: tombol Pasang tidak perlu tampil. */
 @media (display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui) {
-  .install-btn { display: none !important; }
+  .install-btn, .shortcut-note { display: none !important; }
 }
+
+[hidden]{display:none !important}
