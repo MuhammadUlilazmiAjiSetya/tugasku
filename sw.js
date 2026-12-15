@@ -1,4 +1,4 @@
-const CACHE = "tugasku-v3";
+const CACHE = "tugasku-v4";
 const ASSETS = [
   ".",
   "index.html",

@@ -101,3 +101,8 @@ form label{display:grid;gap:7px;font-weight:750;color:var(--navy);font-size:14px
 }
 
 [hidden]{display:none !important}
+
+/* Footer selalu menempel di bawah layar, walau isi halaman pendek. */
+body{min-height:100dvh;display:flex;flex-direction:column}
+main.wrap{flex:1 0 auto;width:min(980px,100%)}
+footer{margin-top:auto;padding-bottom:calc(22px + env(safe-area-inset-bottom))}
