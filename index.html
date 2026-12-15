@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b2a5b">
+  <meta name="description" content="Catat tugas kuliah dan agenda kegiatan: mata kuliah, deadline, prioritas, dan status selesai.">
+  <title>TugasKu — Catatan Tugas Kuliah & Agenda</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon.svg">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="TugasKu">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img src="icons/icon.svg" alt="" width="42" height="42">
+      <div>
+        <strong>TugasKu</strong>
+        <span>Tugas kuliah &amp; agenda</span>
+      </div>
+    </div>
+    <button id="installBtn" class="install-btn" type="button" hidden>Pasang di Layar Utama</button>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <p class="eyebrow">Halo, Muhammad</p>
+      <h1>Tugas dan agendamu, rapi di satu tempat.</h1>
+      <p>Catat mata kuliah, deadline, prioritas, status selesai, dan agenda kegiatanmu. Data tersimpan di browser perangkat ini.</p>
+      <div class="hero-actions">
+        <button class="btn primary" type="button" data-open="task">+ Tambah Tugas</button>
+        <button class="btn ghost" type="button" data-open="agenda">+ Tambah Agenda</button>
+      </div>
+    </section>
+
+    <section class="stats" aria-label="Ringkasan">
+      <article><strong id="statOpen">0</strong><span>Tugas belum selesai</span></article>
+      <article><strong id="statSoon">0</strong><span>Deadline ≤ 3 hari</span></article>
+      <article><strong id="statAgenda">0</strong><span>Agenda mendatang</span></article>
+      <article><strong id="statDone">0</strong><span>Tugas selesai</span></article>
+    </section>
+
+    <nav class="tabs" aria-label="Pilihan tampilan">
+      <button type="button" class="tab active" data-tab="tasks">Tugas Kuliah</button>
+      <button type="button" class="tab" data-tab="agendas">Agenda Kegiatan</button>
+    </nav>
+
+    <section id="panel-tasks" class="panel">
+      <div class="toolbar">
+        <label class="search">
+          <span class="sr-only">Cari tugas</span>
+          <input id="taskSearch" type="search" placeholder="Cari tugas atau mata kuliah…">
+        </label>
+        <select id="taskFilter" aria-label="Filter tugas">
+          <option value="all">Semua</option>
+          <option value="open">Belum selesai</option>
+          <option value="done">Selesai</option>
+          <option value="overdue">Deadline lewat</option>
+        </select>
+      </div>
+      <div id="taskList" class="list"></div>
+      <div id="taskEmpty" class="empty" hidden>
+        <strong>Belum ada tugas di sini.</strong>
+        <p>Tambahkan tugas pertamamu, atau isi contoh buat mencoba tampilannya.</p>
+        <div class="empty-actions">
+          <button class="btn primary" type="button" data-open="task">+ Tambah Tugas</button>
+          <button class="btn ghost" type="button" id="seedBtn">Isi Contoh</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="panel-agendas" class="panel" hidden>
+      <div class="toolbar">
+        <label class="search">
+          <span class="sr-only">Cari agenda</span>
+          <input id="agendaSearch" type="search" placeholder="Cari agenda atau lokasi…">
+        </label>
+        <select id="agendaFilter" aria-label="Filter agenda">
+          <option value="upcoming">Mendatang</option>
+          <option value="all">Semua</option>
+          <option value="done">Selesai</option>
+        </select>
+      </div>
+      <div id="agendaList" class="list"></div>
+      <div id="agendaEmpty" class="empty" hidden>
+        <strong>Belum ada agenda di sini.</strong>
+        <p>Tambahkan kegiatanmu, misalnya kuliah, presentasi, rapat kelompok, atau observasi.</p>
+        <button class="btn primary" type="button" data-open="agenda">+ Tambah Agenda</button>
+      </div>
+    </section>
+
+    <section class="shortcut-note">
+      <h2>Biar seperti aplikasi di layar utama</h2>
+      <p>Setelah website ini online, buka link-nya di HP lalu pilih <strong>Pasang di Layar Utama</strong> bila tombolnya muncul. Kalau tidak muncul: di Chrome Android ketuk menu <strong>⋮ → Tambahkan ke Layar utama / Instal aplikasi</strong>; di Safari iPhone ketuk <strong>Bagikan → Tambahkan ke Layar Utama</strong>.</p>
+    </section>
+  </main>
+
+  <dialog id="taskDialog">
+    <form id="taskForm" method="dialog">
+      <div class="dialog-head">
+        <h2 id="taskDialogTitle">Tambah Tugas</h2>
+        <button class="icon-btn" type="button" data-close aria-label="Tutup">×</button>
+      </div>
+      <input type="hidden" id="taskId">
+      <label>Nama tugas
+        <input id="taskTitle" required placeholder="Contoh: Laporan praktikum Bab 2">
+      </label>
+      <label>Mata kuliah
+        <input id="taskCourse" required placeholder="Contoh: Analisis Proses Bisnis" list="courseList">
+        <datalist id="courseList"></datalist>
+      </label>
+      <div class="grid2">
+        <label>Deadline
+          <input id="taskDeadline" type="datetime-local" required>
+        </label>
+        <label>Prioritas
+          <select id="taskPriority">
+            <option>Tinggi</option>
+            <option selected>Sedang</option>
+            <option>Rendah</option>
+          </select>
+        </label>
+      </div>
+      <label>Catatan <span class="optional">(boleh kosong)</span>
+        <textarea id="taskNotes" rows="3" placeholder="Contoh: kumpul di LMS, format PDF"></textarea>
+      </label>
+      <label class="check"><input id="taskDone" type="checkbox"> Sudah selesai</label>
+      <div class="dialog-actions">
+        <button class="btn ghost" type="button" data-close>Batal</button>
+        <button class="btn primary" type="submit">Simpan Tugas</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="agendaDialog">
+    <form id="agendaForm" method="dialog">
+      <div class="dialog-head">
+        <h2 id="agendaDialogTitle">Tambah Agenda</h2>
+        <button class="icon-btn" type="button" data-close aria-label="Tutup">×</button>
+      </div>
+      <input type="hidden" id="agendaId">
+      <label>Nama kegiatan
+        <input id="agendaTitle" required placeholder="Contoh: Presentasi kelompok">
+      </label>
+      <div class="grid2">
+        <label>Tanggal
+          <input id="agendaDate" type="date" required>
+        </label>
+        <label>Jam
+          <input id="agendaTime" type="time" required>
+        </label>
+      </div>
+      <label>Lokasi <span class="optional">(boleh kosong)</span>
+        <input id="agendaLocation" placeholder="Contoh: Ruang kelas / kampus">
+      </label>
+      <label>Catatan <span class="optional">(boleh kosong)</span>
+        <textarea id="agendaNotes" rows="3" placeholder="Contoh: bawa laptop dan file presentasi"></textarea>
+      </label>
+      <label class="check"><input id="agendaDone" type="checkbox"> Sudah selesai</label>
+      <div class="dialog-actions">
+        <button class="btn ghost" type="button" data-close>Batal</button>
+        <button class="btn primary" type="submit">Simpan Agenda</button>
+      </div>
+    </form>
+  </dialog>
+
+  <footer>TugasKu · data tersimpan di browser perangkat ini</footer>
+  <script src="app.js"></script>
+</body>
+</html>
